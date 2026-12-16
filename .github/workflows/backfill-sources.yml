@@ -1,0 +1,85 @@
+name: Backfill Entry Sources (Exa)
+
+concurrency:
+  group: trump-files-source-backfill
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_run:
+        description: 'Required explicit confirmation to run source backfill'
+        required: true
+        type: boolean
+        default: false
+      start_entry:
+        description: 'Start entry number (0 = auto-detect lowest unsourced)'
+        default: '0'
+      end_entry:
+        description: 'End entry number'
+        default: '9999'
+      batch_size:
+        description: 'Entries to process per run'
+        default: '25'
+        type: number
+      dry_run:
+        description: 'Preview matches without writing Neon (set false to apply)'
+        default: true
+        type: boolean
+
+jobs:
+  backfill:
+    if: github.event.inputs.confirm_run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci --legacy-peer-deps
+
+      - name: Check DB health (skip silently if quota exhausted)
+        id: db_health
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          node -e "
+          const { neon } = require('@neondatabase/serverless');
+          const sql = neon(process.env.DATABASE_URL);
+          sql\`SELECT 1\`
+            .then(() => { console.log('DB: OK'); process.exit(0); })
+            .catch(e => {
+              if (e.message && e.message.includes('402')) {
+                console.log('DB: QUOTA_EXHAUSTED — skipping run silently');
+                process.exit(2);
+              }
+              console.log('DB: ERROR', e.message?.slice(0,80));
+              process.exit(1);
+            });
+          " && echo "db_ok=true" >> $GITHUB_OUTPUT || (
+            code=$?
+            if [ $code -eq 2 ]; then
+              echo "db_ok=false" >> $GITHUB_OUTPUT
+              echo "Neon quota exhausted — skipping silently"
+              exit 0
+            fi
+            exit $code
+          )
+
+      - name: Run source backfill
+        if: steps.db_health.outputs.db_ok == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+          EXA_API_KEY_2: ${{ secrets.EXA_API_KEY_2 }}
+          EXA_API_KEY_3: ${{ secrets.EXA_API_KEY_3 }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '25' }}
+          START_ENTRY: ${{ github.event.inputs.start_entry || '0' }}
+          END_ENTRY: ${{ github.event.inputs.end_entry || '9999' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'true' }}
+        run: node scripts/backfill-sources-auto.mjs

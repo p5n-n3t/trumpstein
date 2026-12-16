@@ -1,0 +1,11 @@
+{
+  "detector": {
+    "ignoreRules": [
+      "gradient-text"
+    ],
+    "ignoreFiles": [
+      "app/api/send-email/route.ts"
+    ],
+    "ignoreValues": []
+  }
+}

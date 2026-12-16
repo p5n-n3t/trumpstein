@@ -1,0 +1,116 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+/.playwright-cli/
+/workers/trumpstein/.tmp-rag-check/
+/workers/trumpstein/.tmp-rathbone-continuity/
+/workers/trumpstein/.tmp-routing-check/
+/workers/trumpstein/.tmp-ingest-check/
+/workers/trumpstein/.tmp-model-routing-check/
+/workers/trumpstein/.tmp-conversation-matrix-check/
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# clerk configuration (can include secrets)
+/.clerk/
+
+# local artifacts and in-progress chatbot (keep out of deploy/push)
+/.vscode/
+/logs/*
+!/logs/dev.log
+!/logs/entries_snapshot.json
+#/tmp/
+/app/api/chat/
+/components/chat/
+/lib/chat/
+/types/chat.ts
+
+/net-commander
+
+# Worker large data files + build artifacts
+/workers/trumpstein/data/
+/workers/trumpstein/node_modules/
+/workers/**/package-lock.json
+/output/
+/mass_rewrite.js
+/optimized_mass_rewrite.js
+/settings-bk.json
+/public/screenshots/
+/.superpowers/
+
+# OpenMemory - IDE/Assistant specific rules
+.cursor/rules/openmemory.mdc
+AGENTS.md
+AGENTS.md
+-e 
+# Environment and credential files
+.env
+.env.*
+*.env
+credentials.json
+*.pem
+*.key
+.credentials
+-e 
+# Environment and credential files
+.env
+.env.*
+*.env
+credentials.json
+*.pem
+*.key
+.credentials
+-e 
+# Environment and credential files
+.env
+.env.*
+*.env
+credentials.json
+*.pem
+*.key
+.credentials
+-e 
+# Environment and credential files
+.env
+.env.*
+*.env
+credentials.json
+*.pem
+*.key
+.credentials
