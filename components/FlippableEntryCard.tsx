@@ -33,6 +33,11 @@ const primaryScores = [
   ["Absurdity", "absurdity"],
 ] as const;
 
+function trackDossierOpen() {
+  const { tianji } = window as Window & { tianji?: { track: (event: string) => void } };
+  tianji?.track("dossier_open");
+}
+
 const secondaryScores = [
   ["Credibility risk", "credibility_risk"],
   ["Recency intensity", "recency_intensity"],
@@ -238,7 +243,7 @@ export function FlippableEntryCard({ entry, index, catalogQuery = "", onEmailCli
           <div className="mt-auto grid grid-cols-[1fr_auto] gap-2 pt-3">
             <Link
               href={entryHref}
-              data-tianji-event="dossier_open"
+              onClick={trackDossierOpen}
               className="evidence-liquid-button"
             >
               <FileSearch className="h-4 w-4" /> Open dossier
@@ -319,7 +324,7 @@ export function FlippableEntryCard({ entry, index, catalogQuery = "", onEmailCli
           <div className="grid grid-cols-[1fr_auto] gap-2 border-t border-white/10 pt-3">
             <Link
               href={entryHref}
-              data-tianji-event="dossier_open"
+              onClick={trackDossierOpen}
               className="evidence-liquid-button"
             >
               <FileSearch className="h-4 w-4" /> Open dossier
